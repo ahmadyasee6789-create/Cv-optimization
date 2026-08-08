@@ -1,0 +1,22 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers import resume_upload
+from app.routers import analyze_resume
+from app.routers import optimize_resume
+from app.routers import download_resume
+from app.routers import resume_preview
+app = FastAPI(title="CV Optimizer API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+
+)
+app.include_router(resume_upload.router)
+app.include_router(analyze_resume.router)
+app.include_router(optimize_resume.router)
+app.include_router(download_resume.router)
+app.include_router(resume_preview.router)
+
