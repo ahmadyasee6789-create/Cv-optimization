@@ -17,6 +17,9 @@ frontend/node_modules/
 *.pyc
 __pycache__/
 
-# IDE
+# IDE 
 .vscode/
 .idea/
+
+backend/upload/
+backend/app/generated_resumes/
