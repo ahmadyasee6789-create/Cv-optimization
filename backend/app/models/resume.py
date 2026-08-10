@@ -5,10 +5,11 @@ from app.database.database import Base
 from datetime import datetime
 class Resume(Base):
     __tablename__="resumes"
+    source:Mapped[str]=mapped_column(String,nullable=False,server_default="upload")
     id:Mapped[int]=mapped_column(primary_key=True)
-    filename:Mapped[str]=mapped_column(String)
-    original_name:Mapped[str]=mapped_column(String)
-    file_path:Mapped[str]=mapped_column(String)
+    filename:Mapped[str]=mapped_column(String,nullable=True)
+    original_name:Mapped[str]=mapped_column(String,nullable=True)
+    file_path:Mapped[str]=mapped_column(String,nullable=True)
     extracted_text:Mapped[str]=mapped_column(Text,nullable=True)
     parsed_data:Mapped[JSONB]=mapped_column(JSONB,nullable=True)
     analysis_result:Mapped[JSONB]=mapped_column(JSONB,nullable=True)

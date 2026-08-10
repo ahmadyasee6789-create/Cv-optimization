@@ -14,11 +14,13 @@ const OptimizeCard = () => {
             const result=await api(`/resume/${resumeId}/optimize`,{
                 method:"POST",
             });
-            router.push(`/analysis/${resumeId}`)
+            router.push(`/optimization/${resumeId}`)
         }catch(error){
-            console.error(error);
+            
             setLoading(false);
             alert("Failed to optimize resume");
+        }finally{
+          setLoading(false);
         }
 
     }

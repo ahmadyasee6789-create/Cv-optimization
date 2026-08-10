@@ -84,9 +84,7 @@ Analysis:
 
     if response.endswith("```"):
         response = response.removesuffix("```").strip()
-    print("========== OLLAMA RESPONSE ==========")
-    print(repr(response))
-    print("=====================================")
+
     try:
         return json.loads(response)
     except json.JSONDecodeError:

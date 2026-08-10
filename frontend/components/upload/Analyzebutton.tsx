@@ -47,7 +47,7 @@ return (
         disabled={loading}
         className="w-full py-4 rounded-xl font-bold text-white text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg bg-gradient-to-b from-[#03a9f4] to-[#0288d1]"
       >
-        🚀 Run My ATS Analysis →
+         Run My ATS Analysis →
       </button>
     </div>
   </>

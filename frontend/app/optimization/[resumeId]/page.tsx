@@ -36,7 +36,9 @@ type OptimizeResponse = {
   after: {
     overall_score: number;
   };
-
+   parsed_data: {
+    summary: string;
+  };
   optimized_resume: {
     summary: string;
     skills: string[];
@@ -57,9 +59,7 @@ export default function OptimizePage() {
     const loadResume = async () => {
       try {
         const result = await api<OptimizeResponse>(
-          `/resume/${resumeId}/optimize`,{
-            method:"GET",
-          }
+          `/resume/${resumeId}/optimize`,
         );
 
         setData(result);
