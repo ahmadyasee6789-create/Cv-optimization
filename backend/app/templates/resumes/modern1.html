@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      font-family: "Helvetica", Arial, sans-serif;
+      margin: 40px;
+      color: #222;
+      line-height: 1.6;
+    }
+
+    /* HEADER */
+    .header {
+      border-bottom: 2px solid #0077B5;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin: 0;
+      color: #0077B5;
+    }
+
+    .header p {
+      margin: 3px 0;
+      font-size: 13px;
+      color: #444;
+    }
+
+    /* SECTION */
+    h2 {
+      color: #0077B5;
+      font-size: 16px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 3px;
+    }
+
+    ul {
+      margin-top: 5px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    p {
+      font-size: 13px;
+      margin: 4px 0;
+    }
+
+    .job-title {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .company {
+      color: #666;
+      font-style: italic;
+    }
+
+    .date {
+      float: right;
+      color: #999;
+      font-size: 12px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>{{ profile.personal.full_name }}</h1>
+
+    <p>
+      {% if profile.personal.email %}{{ profile.personal.email }}{% endif %}
+      {% if profile.personal.phone %} | {{ profile.personal.phone }}{% endif %}
+      {% if profile.personal.linkedin %} | {{ profile.personal.linkedin }}{% endif %}
+{% if profile.personal.github %} | {{ profile.personal.github }}{% endif %}
+    </p>
+  </div>
+
+  <!-- SUMMARY -->
+  {% if profile.summary %}
+  <div class="section">
+    <h2>About</h2>
+    <p>{{ profile.summary }}</p>
+  </div>
+  {% endif %}
+
+  <!-- EXPERIENCE -->
+  {% if profile.experience %}
+  <div class="section">
+    <h2>Experience</h2>
+    {% for exp in profile.experience %}
+      <p class="job-title">{{ exp.job_title }}</p>
+      <p class="company">{{ exp.company }}</p>
+      <p>{{exp.duration}}</p>
+      {% if exp.description %}
+        <p>{{ exp.description }}</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- EDUCATION -->
+  {% if profile.education %}
+  <div class="section">
+    <h2>Education</h2>
+    {% for edu in profile.education %}
+      <p><strong>{{ edu.degree }}</strong> — {{ edu.institution }} ({{ edu.year}})</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- SKILLS -->
+  {% if profile.skills %}
+  <div class="section">
+    <h2>Skills</h2>
+    <p>{{ profile.skills | join(', ') }}</p>
+  </div>
+  {% endif %}
+
+  <!-- PROJECTS -->
+  {% if profile.projects %}
+  <div class="section">
+    <h2>Projects</h2>
+    <ul>
+      {% for p in profile.projects %}
+        <li>
+            <strong>{{p.name}}</strong><br>
+            {{p.description}}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- CERTIFICATIONS -->
+  {% if profile.certifications %}
+  <div class="section">
+    <h2>Certifications</h2>
+    <ul>
+      {% for cert in profile.certifications %}
+        <li>{{ cert }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% endif %}
+{% if profile.languages %}
+<div class="section">
+    <h2>Languages</h2>
+    <p>{{ profile.languages | join(', ') }}</p>
+</div>
+{% endif %}
+
+</body>
+</html>

@@ -1,166 +1,246 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <style>
-    body {
-      font-family: "Helvetica", Arial, sans-serif;
-      margin: 40px;
-      color: #222;
-      line-height: 1.6;
-    }
-
-    /* HEADER */
-    .header {
-      border-bottom: 2px solid #0077B5;
-      padding-bottom: 10px;
-      margin-bottom: 20px;
-    }
-
-    .header h1 {
-      font-size: 28px;
-      margin: 0;
-      color: #0077B5;
-    }
-
-    .header p {
-      margin: 3px 0;
-      font-size: 13px;
-      color: #444;
-    }
-
-    /* SECTION */
-    h2 {
-      color: #0077B5;
-      font-size: 16px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #ddd;
-      padding-bottom: 3px;
-    }
-
-    ul {
-      margin-top: 5px;
-      padding-left: 20px;
-    }
-
-    li {
-      margin-bottom: 5px;
-      font-size: 13px;
-    }
-
-    p {
-      font-size: 13px;
-      margin: 4px 0;
-    }
-
-    .job-title {
-      font-weight: bold;
-      color: #333;
-    }
-
-    .company {
-      color: #666;
-      font-style: italic;
-    }
-
-    .date {
-      float: right;
-      color: #999;
-      font-size: 12px;
-    }
-
-    .section {
-      margin-bottom: 20px;
-    }
-
-  </style>
+<meta charset="UTF-8">
+<title>{{ profile.name }} - CV</title>
+<style>
+@page { size: A4; margin: 0.55in 0.62in 0.55in 0.62in; }
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    color: #111827;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10.2pt;
+    line-height: 1.22;
+}
+.header { text-align: center; margin-bottom: 18px; }
+.name { font-size: 20pt; font-weight: 700; margin: 0 0 2px; }
+.title { font-size: 12pt; font-weight: 700; margin: 0 0 8px; }
+.contact { font-size: 9.5pt; line-height: 1.45; }
+.rule { border-top: 1.7px solid #171717; margin: 13px 0 11px; }
+.meta {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 13px;
+}
+.meta td { padding: 3px 0; vertical-align: top; }
+.meta .label { width: 19%; font-size: 8pt; }
+.meta .value { width: 31%; text-align: center; }
+.meta .right-label { width: 18%; font-size: 8pt; text-align: left; }
+.meta .right-value { width: 32%; text-align: right; }
+.section {
+    border-top: 1.5px solid #171717;
+    padding-top: 8px;
+    margin-top: 11px;
+}
+.section-title {
+    width: 24%;
+    display: inline-block;
+    vertical-align: top;
+    font-size: 10.5pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.section-body {
+    width: 75%;
+    display: inline-block;
+    vertical-align: top;
+}
+.summary { text-align: justify; }
+.job { margin-bottom: 10px; page-break-inside: avoid; }
+.job-head { width: 100%; border-collapse: collapse; }
+.job-title { font-size: 12pt; font-weight: 700; }
+.job-meta { font-size: 8.6pt; text-align: right; white-space: nowrap; }
+.job-date { width: 27%; font-size: 8.6pt; vertical-align: top; }
+.job-content { width: 55%; }
+.job-location { width: 18%; }
+ul { margin: 4px 0 0 16px; padding: 0; }
+li { margin: 1.8px 0; }
+.skills-table, .languages-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.skills-table td, .languages-table td { padding: 2px 0; vertical-align: top; }
+.skills-label { width: 24%; font-size: 8pt; font-weight: 700; }
+.skills-value { width: 76%; font-size: 8.8pt; }
+.language-name { width: 26%; font-size: 8.8pt; }
+.language-level { width: 24%; text-align: right; font-size: 8.8pt; }
+.page-break { page-break-before: always; }
+</style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <div class="header">
-    <h1>{{ profile.name }}</h1>
+<div class="header">
+    <div class="name">{{ profile.personal.full_name }}</div>
+    {% if profile.title %}<div class="title">{{ profile.personal.job_title }}</div>{% endif %}
+    <div class="contact">
+        {%- set contact_parts = [] -%}
+        {%- if profile.personal.city_state %}{% set _ = contact_parts.append(profile.personal.city_state) %}{% endif -%}
+        {%- if profile.personal.phone %}{% set _ = contact_parts.append(profile.personal.phone) %}{% endif -%}
+        {%- if profile.personal.email %}{% set _ = contact_parts.append(profile.personal.email) %}{% endif -%}
+        {{ contact_parts | join(' · ') }}
+        {% if profile.personal.linkedin or profile.personal.github %}<br>
+            {%- set social_parts = [] -%}
+            {%- if profile.personal.linkedin %}{% set _ = social_parts.append(profile.personal.linkedin) %}{% endif -%}
+            {%- if profile.personal.github %}{% set _ = social_parts.append(profile.personal.github) %}{% endif -%}
+            {{ social_parts | join(' · ') }}
+        {% endif %}
+    </div>
+</div>
 
-    <p>
-      {% if profile.email %}{{ profile.email }}{% endif %}
-      {% if profile.phone %} | {{ profile.phone }}{% endif %}
-      {% if profile.linkedin %} | {{ profile.linkedin }}{% endif %}
-{% if profile.github %} | {{ profile.github }}{% endif %}
-    </p>
-  </div>
+<div class="rule"></div>
 
-  <!-- SUMMARY -->
-  {% if profile.summary %}
-  <div class="section">
-    <h2>About</h2>
-    <p>{{ profile.summary }}</p>
-  </div>
-  {% endif %}
+{# Personal-details block (DOB / marital status / nationality / gender) is opt-in only.
+   These fields are discouraged or legally risky on CVs in most Western hiring markets —
+   only render if the user explicitly enabled it for a region where it's customary
+   (e.g. profile.show_personal_details = true, set via a template/region toggle upstream). #}
+{% if profile.show_personal_details %}
+<table class="meta">
+    <tr>
+        {% if profile.date_of_birth or profile.birth_place %}
+        <td class="label">Date / Place of birth</td>
+        <td class="value">{{ profile.date_of_birth }}{% if profile.date_of_birth and profile.birth_place %}<br>{% endif %}{{ profile.birth_place }}</td>
+        {% else %}
+        <td class="label"></td><td class="value"></td>
+        {% endif %}
+        {% if profile.marital_status %}
+        <td class="right-label">Marital status</td>
+        <td class="right-value">{{ profile.marital_status }}</td>
+        {% else %}
+        <td class="right-label"></td><td class="right-value"></td>
+        {% endif %}
+    </tr>
+    {% if profile.nationality or profile.gender %}
+    <tr>
+        <td class="label">Nationality / Gender</td>
+        <td class="value">{{ profile.nationality }}{% if profile.nationality and profile.gender %} / {% endif %}{{ profile.gender }}</td>
+        <td></td><td></td>
+    </tr>
+    {% endif %}
+</table>
+{% endif %}
 
-  <!-- EXPERIENCE -->
-  {% if profile.experience %}
-  <div class="section">
-    <h2>Experience</h2>
-    {% for exp in profile.experience %}
-      <p class="job-title">{{ exp.position }}</p>
-      <p class="company">{{ exp.company }}</p>
-      <p>{{exp.duration}}</p>
-      {% if exp.description %}
-        <p>{{ exp.description }}</p>
-      {% endif %}
-    {% endfor %}
-  </div>
-  {% endif %}
+{% if profile.summary %}
+<div class="section">
+    <div class="section-title">PROFILE</div>
+    <div class="section-body summary">{{ profile.summary }}</div>
+</div>
+{% endif %}
 
-  <!-- EDUCATION -->
-  {% if profile.education %}
-  <div class="section">
-    <h2>Education</h2>
-    {% for edu in profile.education %}
-      <p><strong>{{ edu.degree }}</strong> — {{ edu.institution }} ({{ edu.year}})</p>
-    {% endfor %}
-  </div>
-  {% endif %}
+{% if profile.experience %}
+<div class="section">
+    <div class="section-title">EXPERIENCE</div>
+    <div class="section-body">
+        {% for job in profile.experience %}
+        <div class="job">
+            <table class="job-head">
+                <tr>
+                    <td class="job-date">{{ job.date }}</td>
+                    <td class="job-content">
+                        <div class="job-title">{{ job.role }}{% if job.role and job.company %} — {% endif %}{{ job.company }}</div>
+                        {% if job.bullets %}
+                        <ul>
+                            {% for bullet in job.bullets %}
+                            <li>{{ bullet }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </td>
+                    <td class="job-location">{{ job.location }}</td>
+                </tr>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
-  <!-- SKILLS -->
-  {% if profile.skills %}
-  <div class="section">
-    <h2>Skills</h2>
-    <p>{{ profile.skills | join(', ') }}</p>
-  </div>
-  {% endif %}
+{% if profile.education %}
+<div class="section">
+    <div class="section-title">EDUCATION</div>
+    <div class="section-body">
+        {% for edu in profile.education %}
+        <div class="job">
+            <table class="job-head">
+                <tr>
+                    <td class="job-date">{{ edu.date }}</td>
+                    <td class="job-content">
+                        <div class="job-title" style="font-size:11.4pt">{{ edu.degree }}</div>
+                        {% if edu.bullets %}
+                        <ul>
+                            {% for bullet in edu.bullets %}
+                            <li>{{ bullet }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </td>
+                    <td class="job-location">{{ edu.school }}</td>
+                </tr>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
-  <!-- PROJECTS -->
-  {% if profile.projects %}
-  <div class="section">
-    <h2>Projects</h2>
-    <ul>
-      {% for p in profile.projects %}
-        <li>
-            <strong>{{p.title}}</strong><br>
-            {{p.description}}
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
-  {% endif %}
+{% if profile.skills %}
+<div class="section">
+    <div class="section-title">SKILLS</div>
+    <div class="section-body">
+        <table class="skills-table">
+            {% for item in profile.skills %}
+            <tr>
+                <td class="skills-label">{{ item.category }}</td>
+                <td class="skills-value">{{ item.value }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endif %}
 
-  <!-- CERTIFICATIONS -->
-  {% if profile.certifications %}
-  <div class="section">
-    <h2>Certifications</h2>
-    <ul>
-      {% for cert in profile.certifications %}
-        <li>{{ cert }}</li>
-      {% endfor %}
-    </ul>
-  </div>
-
-  {% endif %}
 {% if profile.languages %}
 <div class="section">
-    <h2>Languages</h2>
-    <p>{{ profile.languages | join(', ') }}</p>
+    <div class="section-title">LANGUAGES</div>
+    <div class="section-body">
+        <table class="languages-table">
+            {% for lang in profile.languages %}
+            <tr>
+                <td class="language-name">{{ lang.name }}</td>
+                <td class="language-level">{{ lang.level }}</td>
+                <td class="language-name">{{ lang.name2 }}</td>
+                <td class="language-level">{{ lang.level2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if profile.projects %}
+<div class="section">
+    <div class="section-title">PROJECTS</div>
+    <div class="section-body">
+        {% for p in profile.projects %}
+        <div class="job">
+            <div class="job-title" style="font-size:11.4pt">{{ p.title }}</div>
+            {% if p.description %}<div>{{ p.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if profile.certifications %}
+<div class="section">
+    <div class="section-title">CERTIFICATIONS</div>
+    <div class="section-body">
+        <ul>
+            {% for cert in profile.certifications %}
+            <li>{{ cert }}</li>
+            {% endfor %}
+        </ul>
+    </div>
 </div>
 {% endif %}
 
