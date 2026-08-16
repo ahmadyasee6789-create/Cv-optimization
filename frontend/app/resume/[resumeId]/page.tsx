@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import ResumeTemplate from "@/components/create-resume/ResumeTemplate";
+
+import type { ResumeResponse } from "@/types/resume";
 
 export default function ResumePage() {
   const { resumeId } = useParams<{ resumeId: string }>();
 
-  const [resume, setResume] = useState<any>(null);
+  const [resume, setResume] = useState<ResumeResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,42 +24,80 @@ export default function ResumePage() {
 
         setResume(result);
       } catch (error) {
-        console.error(error);
+        console.error("Failed to load resume:", error);
       } finally {
         setLoading(false);
       }
     };
-
     loadResume();
   }, [resumeId]);
+  const handleDownload = async () => {
+ try {
+   const response = await fetch(
+     `${process.env.NEXT_PUBLIC_API_URL}/resume/${resumeId}/download`
+   );
+
+   if (!response.ok) {
+     throw new Error("Download failed");
+   }
+
+   const blob = await response.blob();
+
+   const url = window.URL.createObjectURL(blob);
+
+   const link = document.createElement("a");
+   link.href = url;
+   link.download = `resume_${resumeId}.pdf`;
+   link.click();
+
+   window.URL.revokeObjectURL(url);
+ } catch (error) {
+   console.error(error);
+ }
+};
 
   if (loading) {
-    return <div>Loading resume...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p>Loading resume...</p>
+      </div>
+    );
   }
 
   if (!resume) {
-    return <div>Resume not found.</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p>Resume not found.</p>
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-8 text-gray-800 bg-white shadow-md rounded-lg">
-      <h1 className="text-3xl font-bold">
-        {resume.parsed_data.personal.full_name}
-      </h1>
+    <main className="min-h-screen bg-gray-100 px-4 py-10">
+      <div className="mx-auto max-w-5xl">
 
-      <p>
-        {resume.parsed_data.personal.job_title}
-      </p>
+        {/* Actions */}
+        <div className="mb-6 flex justify-end">
+         <button
+  type="button"
+  onClick={handleDownload}
+  className="rounded-lg bg-[#0288d1] px-6 py-3 font-semibold text-white"
+>
+  Download PDF
+</button>
+        </div>
 
-      <p>
-        {resume.parsed_data.personal.email}
-      </p>
+        {/* Resume Preview */}
+        {/* Resume Preview */}
+<div className="mx-auto max-w-[850px] bg-white shadow-lg">
+  <iframe
+    src={`${process.env.NEXT_PUBLIC_API_URL}/resume/${resumeId}/preview?template=${resume.template}`}
+    className="h-[1123px] w-full border-0"
+    title="Resume Preview"
+  />
+</div>
 
-      <h2 className="mt-8 text-xl font-bold">
-        Professional Summary
-      </h2>
-
-      <p>{resume.parsed_data.summary}</p>
-    </div>
+      </div>
+    </main>
   );
 }

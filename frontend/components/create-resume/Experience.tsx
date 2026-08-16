@@ -52,11 +52,11 @@ export default function Experience({ data, onChange }: Props) {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">
+        <h2 className="text-2xl font-bold text-gray-600">
           Experience
         </h2>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-900">
           Add your professional work experience.
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function Experience({ data, onChange }: Props) {
             className="rounded-xl border border-gray-200 bg-gray-50 p-5"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">
+              <h3 className="font-semibold text-gray-600">
                 Experience {index + 1}
               </h3>
 
@@ -81,7 +81,7 @@ export default function Experience({ data, onChange }: Props) {
               </button>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2 text-gray-700">
               <Input
                 label="Job Title"
                 value={experience.job_title}

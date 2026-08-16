@@ -66,7 +66,7 @@ export default function Education({ data, onChange }: Props) {
             className="rounded-xl border border-gray-200 bg-gray-50 p-5"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="font-semibold">
+              <h3 className="font-semibold text-gray-600">
                 Education {index + 1}
               </h3>
 
@@ -79,7 +79,7 @@ export default function Education({ data, onChange }: Props) {
               </button>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-5 md:grid-cols-2 text-gray-700">
               <Input
                 label="Degree"
                 value={education.degree}

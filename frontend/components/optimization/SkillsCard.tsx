@@ -16,7 +16,7 @@ export default function SkillsCard({
 
         <Cpu className="text-[#0288d1]" />
 
-        <h2 className="text-xl font-bold">
+        <h2 className="text-xl font-bold text-gray-900">
           Skills
         </h2>
 

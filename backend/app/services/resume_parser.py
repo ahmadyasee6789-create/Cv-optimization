@@ -1,5 +1,5 @@
 import phonenumbers
-from fastapi import HTTPException
+
 from phonenumbers import PhoneNumberFormat,NumberParseException
 import re
 def parse_resume(text: str):

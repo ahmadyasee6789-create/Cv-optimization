@@ -12,6 +12,11 @@ class Resume(Base):
     file_path:Mapped[str]=mapped_column(String,nullable=True)
     extracted_text:Mapped[str]=mapped_column(Text,nullable=True)
     parsed_data:Mapped[JSONB]=mapped_column(JSONB,nullable=True)
+    template: Mapped[str] = mapped_column(
+        String,
+        nullable=False,
+        server_default="ats"
+    )
     analysis_result:Mapped[JSONB]=mapped_column(JSONB,nullable=True)
     optimized_resume:Mapped[JSONB]=mapped_column(JSONB,nullable=True)
     optimized_analysis_result:Mapped[JSONB]=mapped_column(JSONB,nullable=True)

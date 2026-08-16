@@ -6,6 +6,7 @@ from app.routers import optimize_resume
 from app.routers import download_resume
 from app.routers import resume_preview
 from app.routers import create_resume
+from app.routers import  cover_letter
 app = FastAPI(title="CV Optimizer API")
 app.add_middleware(
     CORSMiddleware,
@@ -21,4 +22,5 @@ app.include_router(optimize_resume.router)
 app.include_router(download_resume.router)
 app.include_router(resume_preview.router)
 app.include_router(create_resume.router)
+app.include_router(cover_letter.router)
 

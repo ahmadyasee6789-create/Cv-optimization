@@ -40,7 +40,7 @@ export default function Skills({ data, onChange }: Props) {
         </p>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex gap-3 text-gray-700">
         <input
           value={skill}
           onChange={(e) => setSkill(e.target.value)}

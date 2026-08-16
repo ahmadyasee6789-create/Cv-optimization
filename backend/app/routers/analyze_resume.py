@@ -32,6 +32,9 @@ def analyze_resume(resume_id:int,
     #parsed_resume
     parsed_data = parse_resume(text)
     llm_data = ollama_parse(text)
+    print("========== OLLAMA PARSED DATA ==========")
+    print(llm_data)
+    print("========================================")
     parsed_data.update(llm_data)
 
 

@@ -37,33 +37,36 @@ CRITICAL RULES:
    - education
 3. Only rewrite existing text to improve grammar, clarity, and ATS optimization.
 4. Preserve these fields EXACTLY:
-   - name
-   - email
-   - phone
-   - address
-   - linkedin
-   - github
-5. If a field is empty, keep it as an empty string "".
-6. Never use None, True, or False.
-7. Return ONLY a valid JSON object.
-8. Do not include markdown, explanations, or code fences.
-Return ONLY valid JSON using this schema:
-
+- personal.full_name
+- personal.email
+- personal.phone
+- personal.location
+- personal.linkedin
+- personal.github
+5. If a string field is empty, return "".
+6. If an array field has no data, return [].
+7. Never return null or None.
+8. Never use None, True, or False.
+9. Return ONLY a valid JSON object.
+10. Do not include markdown, explanations, or code fences.
+Return ONLY valid JSON using exactly this schema:
 
 {{
-  "name": "",
+  "personal": {{
+    "full_name": "",
+    "job_title": "",
     "email": "",
-  "phone": "",
-  "address": "",
-  "linkedin": "",
-  "github": "",
+    "phone": "",
+    "location": "",
+    "linkedin": "",
+    "github": ""
+  }},
   "summary": "",
-  "skills": [],
   "experience": [],
   "education": [],
+  "skills": [],
   "projects": [],
-  "certifications": [],
-  "languages": []
+  "certifications": []
 }}
 
 Current Resume:
@@ -84,8 +87,39 @@ Analysis:
 
     if response.endswith("```"):
         response = response.removesuffix("```").strip()
-
     try:
-        return json.loads(response)
+        result = json.loads(response)
+
+        # Ensure the expected structure exists
+        if not isinstance(result.get("personal"), dict):
+            result["personal"] = {
+                "full_name": "",
+                "job_title": "",
+                "email": "",
+                "phone": "",
+                "location": "",
+                "linkedin": "",
+                "github": "",
+            }
+
+        # These fields MUST always be arrays
+        array_fields = [
+            "experience",
+            "education",
+            "skills",
+            "projects",
+            "certifications",
+        ]
+
+        for field in array_fields:
+            if not isinstance(result.get(field), list):
+                result[field] = []
+
+        # Ensure summary is always a string
+        if not isinstance(result.get("summary"), str):
+            result["summary"] = ""
+
+        return result
+
     except json.JSONDecodeError:
         raise RuntimeError("Ollama returned invalid JSON.")

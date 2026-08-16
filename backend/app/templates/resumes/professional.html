@@ -1,10 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+<meta charset="UTF-8">
+<title>{{ profile.name }} - CV</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+}
+.page {
+    display: table;
+    width: 100%;
+    min-height: 11.69in;
+    table-layout: fixed;
+}
+.sidebar {
+    display: table-cell;
+    width: 31%;
+    background: #0d5d53;
+    color: #fff;
+    vertical-align: top;
+    padding: 42px 26px;
+}
+.main {
+    display: table-cell;
+    width: 69%;
+    background: #fff;
+    vertical-align: top;
+    padding: 44px 42px 40px 36px;
+}
+.photo {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: block;
+}
+.sidebar-name {
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17pt;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+.sidebar-title {
+    text-align: center;
+    font-size: 7.5pt;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+.side-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+.side-text { font-size: 8.7pt; line-height: 1.55; }
+.side-text a { color: #fff; text-decoration: underline; }
+.skill {
+    font-size: 8.4pt;
+    margin: 11px 0;
+}
+.skill-name { margin-bottom: 4px; }
+.skill-line { height: 4px; background: rgba(255,255,255,.25); }
+.skill-line span { display: block; height: 4px; background: #fff; }
+.main-section { margin-bottom: 19px; page-break-inside: avoid; }
+.main-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14pt;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+.job { margin-bottom: 15px; page-break-inside: avoid; }
+.job-title { font-size: 9.9pt; font-weight: 700; margin-bottom: 3px; }
+.job-date {
+    font-size: 6.9pt;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+ul { margin: 4px 0 0 17px; padding: 0; }
+li { margin: 2px 0; font-size: 8.9pt; line-height: 1.42; }
+.edu { margin-bottom: 11px; page-break-inside: avoid; }
+.edu-title { font-size: 9.8pt; font-weight: 700; }
+.edu-date {
+    margin-top: 3px;
+    font-size: 6.9pt;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6b7280;
+}
+.plain-list { margin: 0 0 0 17px; padding: 0; }
+.plain-list li { margin: 2px 0; font-size: 8.9pt; }
+.project-item { margin-bottom: 11px; page-break-inside: avoid; }
+.project-title { font-size: 9.9pt; font-weight: 700; margin-bottom: 3px; }
+</style>
 </head>
 <body>
-$END$
+
+<div class="page">
+
+    <aside class="sidebar">
+        {% if profile.photo %}
+        <img class="photo" src="{{ profile.photo }}" alt="Profile">
+        {% endif %}
+
+        <div class="sidebar-name">{{ profile.personal.full_name }}</div>
+        {% if profile.title %}<div class="sidebar-title">{{ profile.personal.job_title }}</div>{% endif %}
+
+        {% if profile.address or profile.city_state or profile.personal.country or profile.personal.phone or profile.personal.email %}
+        <div class="side-heading">Details</div>
+        <div class="side-text">
+            {% if profile.personal.address %}{{ profile.personal.address }}<br>{% endif %}
+            {% if profile.personal.city_state %}{{ profile.personal.city_state }}<br>{% endif %}
+            {% if profile.personal.country %}{{ profile.personal.country }}<br>{% endif %}
+            {% if profile.personal.phone %}{{ profile.personal.phone }}<br>{% endif %}
+            {% if profile.personal.email %}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}
+        </div>
+        {% endif %}
+
+        {% if profile.skills %}
+<div class="side-heading">Skills</div>
+
+{% for skill in profile.skills %}
+<div class="skill">
+    <div class="skill-name">
+        {{ skill }}
+    </div>
+
+
+</div>
+{% endfor %}
+{% endif %}
+    </aside>
+
+    <main class="main">
+
+        {% if profile.summary %}
+        <section class="main-section">
+            <h2 class="main-title">Profile</h2>
+            <div class="side-text" style="color:#1f2937;">{{ profile.summary }}</div>
+        </section>
+        {% endif %}
+
+        {% if profile.experience %}
+        <section class="main-section">
+            <h2 class="main-title">Employment History</h2>
+
+            {% for job in profile.experience %}
+            <div class="job">
+                <div class="job-title">
+                    {%- set head_parts = [] -%}
+                    {%- if job.role %}{% set _ = head_parts.append(job.role) %}{% endif -%}
+                    {%- if job.company %}{% set _ = head_parts.append(job.company) %}{% endif -%}
+                    {%- if job.location %}{% set _ = head_parts.append(job.location) %}{% endif -%}
+                    {{ head_parts | join(', ') }}
+                </div>
+
+                {% if job.date %}
+                <div class="job-date">
+                    {{ job.date }}
+                </div>
+                {% endif %}
+
+                {% if job.bullets %}
+                <ul>
+                    {% for bullet in job.bullets %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if profile.education %}
+        <section class="main-section">
+            <h2 class="main-title">Education</h2>
+
+            {% for edu in profile.education %}
+            <div class="edu">
+                <div class="edu-title">
+                    {%- set edu_parts = [] -%}
+                    {%- if edu.degree %}{% set _ = edu_parts.append(edu.degree) %}{% endif -%}
+                    {%- if edu.school %}{% set _ = edu_parts.append(edu.school) %}{% endif -%}
+                    {%- if edu.location %}{% set _ = edu_parts.append(edu.location) %}{% endif -%}
+                    {{ edu_parts | join(', ') }}
+                </div>
+                {% if edu.date %}<div class="edu-date">{{ edu.date }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if profile.projects %}
+        <section class="main-section">
+            <h2 class="main-title">Projects</h2>
+            {% for p in profile.projects %}
+            <div class="project-item">
+                <div class="project-title">{{ p.title }}</div>
+                {% if p.description %}<div class="side-text" style="color:#1f2937;">{{ p.description }}</div>{% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if profile.certifications %}
+        <section class="main-section">
+            <h2 class="main-title">Certifications</h2>
+            <ul class="plain-list">
+                {% for cert in profile.certifications %}
+                <li>{{ cert }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        {% if profile.references %}
+        <section class="main-section">
+            <h2 class="main-title">References</h2>
+
+            {% for ref in profile.references %}
+            <div class="edu">
+                <div class="edu-title">{{ ref.name }}</div>
+                <div class="side-text" style="color:#1f2937;">
+                    {{ ref.email }}{% if ref.email and ref.phone %} | {% endif %}{{ ref.phone }}
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+    </main>
+
+</div>
+
 </body>
 </html>

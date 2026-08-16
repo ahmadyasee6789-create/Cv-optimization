@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from  typing import Literal
 from app.database.dependencies import get_db
 from app.models.resume import Resume
 from app.services.cover_letter_service import generate_cover_letter_ai
@@ -14,8 +14,8 @@ router = APIRouter(
 @router.post("/{resume_id}/cover-letter")
 def generate_cover_letter(
     resume_id: int,
-    tone: str = "professional",
-    length: str = "standard",
+    tone: Literal["professional", "confident", "friendly"] = "professional",
+    length: Literal["short", "standard", "detailed"] = "standard",
     company_name: str | None = None,
     job_title: str | None = None,
     additional_message: str | None = None,
@@ -49,8 +49,8 @@ def generate_cover_letter(
             status_code=400,
             detail="Resume data is not available",
         )
-
-    cover_letter = generate_cover_letter_ai(
+    try:
+       cover_letter = generate_cover_letter_ai(
         resume_data=resume_data,
         job_description=resume.job_description,
         tone=tone,
@@ -59,6 +59,11 @@ def generate_cover_letter(
         job_title=job_title,
         additional_message=additional_message,
     )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to generate cover-letter"
+        )
 
     return {
         "resume_id": resume_id,

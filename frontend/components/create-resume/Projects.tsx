@@ -64,7 +64,7 @@ export default function Projects({ data, onChange }: Props) {
             className="rounded-xl border border-gray-200 bg-gray-50 p-5"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h3 className="font-semibold">
+              <h3 className="font-semibold text-gray-600">
                 Project {index + 1}
               </h3>
 
@@ -77,7 +77,7 @@ export default function Projects({ data, onChange }: Props) {
               </button>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-5 text-gray-700">
               <Input
                 label="Project Name"
                 value={project.name}

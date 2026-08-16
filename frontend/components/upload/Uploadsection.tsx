@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import Filedropzone from "./Filedropzone";
 import Jobdescription from "./Jobdescription";
-import Optimizationmode from "./Optimizationmode";
+// import Optimizationmode from "./Optimizationmode";
 import AdditionalExperience from "./AdditionalExperience";
 
 const UploadSection = () => {
@@ -21,7 +21,7 @@ const UploadSection = () => {
           
           />
 
-          <Optimizationmode />
+          {/* <Optimizationmode /> */}
         </div>
 
         <div>

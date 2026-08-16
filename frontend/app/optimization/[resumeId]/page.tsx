@@ -12,6 +12,7 @@ import ProjectsCard from "@/components/optimization/ProjectsCard";
 import EducationCard from "@/components/optimization/EducationCard";
 import CertificationsCard from "@/components/optimization/CertificationsCard";
 import DownloadCard from "@/components/optimization/DownloadCard";
+import router from "next/router";
 
 type Project = {
   title: string;
@@ -81,6 +82,7 @@ export default function OptimizePage() {
     );
   }
 
+
   return (
     <main className="min-h-screen bg-[#F7FAFC] py-10">
 
@@ -107,6 +109,7 @@ export default function OptimizePage() {
         <EducationCard
           education={data.optimized_resume.education}
         />
+        
 
         <CertificationsCard
           certifications={data.optimized_resume.certifications}
@@ -115,7 +118,33 @@ export default function OptimizePage() {
         <DownloadCard
           resumeId={Number(resumeId)} 
         />
+       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="mb-2 inline-block text-sm font-medium text-blue-600">
+              Next Step
+            </span>
 
+            <h2 className="text-xl font-semibold text-gray-900">
+              Create Your Cover Letter
+            </h2>
+
+            <p className="mt-1 max-w-2xl text-sm text-gray-500">
+              Generate a personalized cover letter using your optimized
+              resume and job description.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => router.push(`/resume/${resumeId}/cover-letter`)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            Generate Cover Letter
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
       </div>
 
     </main>

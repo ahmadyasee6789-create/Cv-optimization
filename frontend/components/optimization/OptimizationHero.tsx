@@ -38,7 +38,7 @@ export default function OptimizationHero({
             target job description.
           </p>
 
-          <div className="mt-6 grid sm:grid-cols-2 gap-3">
+          <div className="mt-6 grid sm:grid-cols-2 gap-3 text-gray-700">
 
             <div className="flex items-center gap-3">
               <CheckCircle2 className="text-green-500 w-5 h-5" />

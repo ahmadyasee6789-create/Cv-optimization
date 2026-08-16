@@ -26,3 +26,4 @@ class ResumeCreate(BaseModel):
     projects: List[dict] = []
 
     certifications: List[dict] = []
+    template:str="ats"

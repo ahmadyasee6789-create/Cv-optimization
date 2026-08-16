@@ -11,7 +11,7 @@ export default function CertificationsCard({
 }: Props) {
   return (
     <div className="bg-white rounded-2xl shadow-sm border p-6">
-      <h2 className="text-xl font-semibold mb-6">
+      <h2 className="text-xl font-semibold mb-6 text-gray-900">
         Certifications
       </h2>
 

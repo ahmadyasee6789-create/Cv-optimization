@@ -1,4 +1,4 @@
-import React from 'react'
+import Link from 'next/link';
 
 const Hero = () => {
   return (
@@ -7,30 +7,28 @@ const Hero = () => {
             <div className='max-w-2xl'>
        <div className='inline-flex items-center gap-2 bg-white/20 rounded-full px-3 py-1 text-xs font-semibold mb-4'>
         <span className='w-1.5 h-1.5 rounded-full bg-green-300 animate-pulse'></span>
-        ✨ AI Powered • ATS Optimized • Job Matching
+        AI Powered • ATS Optimized • Job Matching
        </div>
        <h1 className='text-3xl sm:text-4xl font-extrabold leading-tight mb-3'>Stop Getting Filtered Out.
         <br/>
         Get the Interview.
        </h1>
        <p className='max-w-lg mb-6 text-base text-blue-100'>Upload your CV and a job description. In 60 seconds, see your exact ATS match score, every missing keyword, and get a fully rewritten CV tailored for the role.</p>
-       <div className='flex flex-wrap gap-2'>
-        <span className=' flex items-center bg-white/20 rounded-full gap-1.5 text-xs font-medium px-3 py-1 mb-4'>
-        <span className='text-green-300'>✓</span>
-        ATS Match Score</span>
-        <span className=' flex items-center bg-white/20 rounded-full gap-1.5 text-xs font-medium px-3 py-1 mb-4'>
-        <span className='text-green-300'>✓</span>
-        ATS Match Score</span>
-        <span className=' flex items-center bg-white/20 rounded-full gap-1.5 text-xs font-medium px-3 py-1 mb-4'>
-        <span className='text-green-300'>✓</span>
-        ATS Match Score</span>
-        <span className=' flex items-center bg-white/20 rounded-full gap-1.5 text-xs font-medium px-3 py-1 mb-4'>
-        <span className='text-green-300'>✓</span>
-        ATS Match Score</span>
-        <span className=' flex items-center bg-white/20 rounded-full gap-1.5 text-xs font-medium px-3 py-1 mb-4'>
-        <span className='text-green-300'>✓</span>
-        ATS Match Score</span>
-       </div>
+      <div className='flex gap-5'>
+        <Link href="/analyze" className='bg-white transition rounded-lg px-6 py-3 font-semibold text-blue-500 cursor-pointer'>
+            Analyze My Cv
+        </Link>
+        <button className='border border-white/60 rounded-lg px-6 py-3 cursor-pointer'>
+            See Sample Report
+        </button>
+      </div>
+      
+<p className=" text-sm text-white/60 mt-8">
+  Don't have a CV yet?{' '}
+  <Link href="/create_resume" className="text-white font-semibold underline">
+    Build one from scratch →
+  </Link>
+</p>
        </div>
        <div className=' mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3'>
         <div className='bg-white/20 rounded-xl p-3'>

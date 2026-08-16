@@ -21,7 +21,7 @@ export default function ProjectsCard({
 
         <FolderGit2 className="text-[#0288d1]" />
 
-        <h2 className="text-xl font-bold">
+        <h2 className="text-xl font-bold text-gray-900">
           Projects
         </h2>
 
@@ -33,10 +33,10 @@ export default function ProjectsCard({
 
           <div
             key={index}
-            className="rounded-xl border border-gray-100 p-5"
+            className="rounded-xl border border-gray-200 p-5"
           >
 
-            <h3 className="font-semibold text-lg">
+            <h3 className="font-semibold text-lg text-gray-700">
               {project.title}
             </h3>
 

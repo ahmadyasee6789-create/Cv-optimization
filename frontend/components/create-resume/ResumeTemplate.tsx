@@ -1,269 +1,154 @@
-type PersonalInformation = {
-  full_name: string;
-  job_title: string;
-  email: string;
-  phone: string;
-  location: string;
-  linkedin: string;
-  github: string;
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type ResumeTemplateProps = {
+  cvData: any;
+  template: string;
 };
 
-type ExperienceItem = {
-  job_title: string;
-  company: string;
-  location: string;
-  start_date: string;
-  end_date: string;
-  current: boolean;
-  description: string;
-};
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-type EducationItem = {
-  degree: string;
-  institution: string;
-  location: string;
-  start_year: string;
-  end_year: string;
-  description: string;
-};
-
-type ProjectItem = {
-  name: string;
-  description: string;
-  technologies: string;
-  url: string;
-  github: string;
-};
-
-type CertificationItem = {
-  name: string;
-  organization: string;
-  date: string;
-  url: string;
-};
-
-type ModernTemplateProps = {
-  personal: PersonalInformation;
-  summary: string;
-  experience: ExperienceItem[];
-  education: EducationItem[];
-  skills: string[];
-  projects: ProjectItem[];
-  certifications: CertificationItem[];
-};
+const A4_WIDTH = 794;
+const A4_HEIGHT = 1123;
 
 export default function ResumeTemplate({
-  personal,
-  summary,
-  experience,
-  education,
-  skills,
-  projects,
-  certifications,
-}: ModernTemplateProps) {
-  return (
-    <div className="mx-auto w-full max-w-[800px] bg-white p-10 text-gray-900 shadow-xl">
+  cvData,
+  template,
+}: ResumeTemplateProps) {
+  const [previewHtml, setPreviewHtml] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  // Generate preview HTML
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_URL}/resume/preview`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            template,
+            profile: cvData,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to generate preview");
+        }
+
+        const data = await response.json();
+        setPreviewHtml(data.html);
+      } catch (error) {
+        console.error("Preview error:", error);
+        setError("Unable to load preview");
+      } finally {
+        setLoading(false);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [cvData, template]);
+
+  // Scale only based on available WIDTH
+  useEffect(() => {
+    const calculateScale = () => {
+      if (!containerRef.current) return;
+
+      const availableWidth =
+        containerRef.current.clientWidth - 32;
+
+      const newScale = Math.min(
+        availableWidth / A4_WIDTH,
+        1
+      );
+
+      setScale(newScale);
+    };
+
+    calculateScale();
+
+    const observer = new ResizeObserver(calculateScale);
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    window.addEventListener("resize", calculateScale);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", calculateScale);
+    };
+  }, []);
+
+  const scaledWidth = A4_WIDTH * scale;
+  const scaledHeight = A4_HEIGHT * scale;
+
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-sm">
       {/* Header */}
-      <header className="border-b pb-6 text-center">
-        <h1 className="text-3xl font-bold tracking-wide">
-          {personal.full_name || "Your Name"}
-        </h1>
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-gray-900">
+            Live Preview
+          </h2>
 
-        <p className="mt-2 text-lg font-medium text-gray-600">
-          {personal.job_title || "Professional Title"}
-        </p>
-
-        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-gray-500">
-          {personal.email && <span>{personal.email}</span>}
-          {personal.phone && <span>{personal.phone}</span>}
-          {personal.location && <span>{personal.location}</span>}
-        </div>
-
-        <div className="mt-2 flex justify-center gap-4 text-sm text-blue-600">
-          {personal.linkedin && (
-            <span>{personal.linkedin}</span>
-          )}
-
-          {personal.github && (
-            <span>{personal.github}</span>
-          )}
-        </div>
-      </header>
-
-      {/* Summary */}
-      {summary && (
-        <section className="mt-6">
-          <SectionTitle title="Professional Summary" />
-
-          <p className="mt-3 text-sm leading-6 text-gray-700">
-            {summary}
+          <p className="text-xs capitalize text-gray-500">
+            {template} template
           </p>
-        </section>
-      )}
+        </div>
 
-      {/* Experience */}
-      {experience.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle title="Experience" />
+        {loading && (
+          <span className="text-xs text-gray-500">
+            Updating...
+          </span>
+        )}
+      </div>
 
-          <div className="mt-4 space-y-5">
-            {experience.map((item, index) => (
-              <div key={index}>
-                <div className="flex justify-between gap-4">
-                  <div>
-                    <h3 className="font-semibold">
-                      {item.job_title}
-                    </h3>
-
-                    <p className="text-sm text-gray-600">
-                      {item.company}
-                      {item.location && ` • ${item.location}`}
-                    </p>
-                  </div>
-
-                  <p className="whitespace-nowrap text-sm text-gray-500">
-                    {item.start_date} -{" "}
-                    {item.current ? "Present" : item.end_date}
-                  </p>
-                </div>
-
-                {item.description && (
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-700">
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            ))}
+      {/* Preview */}
+      <div
+        ref={containerRef}
+        className="flex justify-center rounded-xl bg-gray-200 p-4"
+      >
+        {error ? (
+          <div className="flex h-[500px] items-center justify-center text-sm text-red-500">
+            {error}
           </div>
-        </section>
-      )}
-
-      {/* Education */}
-      {education.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle title="Education" />
-
-          <div className="mt-4 space-y-4">
-            {education.map((item, index) => (
-              <div key={index}>
-                <div className="flex justify-between gap-4">
-                  <div>
-                    <h3 className="font-semibold">
-                      {item.degree}
-                    </h3>
-
-                    <p className="text-sm text-gray-600">
-                      {item.institution}
-                      {item.location && ` • ${item.location}`}
-                    </p>
-                  </div>
-
-                  <p className="whitespace-nowrap text-sm text-gray-500">
-                    {item.start_year} - {item.end_year}
-                  </p>
-                </div>
-
-                {item.description && (
-                  <p className="mt-2 text-sm leading-6 text-gray-700">
-                    {item.description}
-                  </p>
-                )}
-              </div>
-            ))}
+        ) : previewHtml ? (
+          <div
+            className="relative shrink-0"
+            style={{
+              width: `${scaledWidth}px`,
+              height: `${scaledHeight}px`,
+            }}
+          >
+            <iframe
+              title="Resume Preview"
+              srcDoc={previewHtml}
+              className="absolute left-0 top-0 border-0 bg-white shadow-xl"
+              style={{
+                width: `${A4_WIDTH}px`,
+                height: `${A4_HEIGHT}px`,
+                transform: `scale(${scale})`,
+                transformOrigin: "top left",
+              }}
+            />
           </div>
-        </section>
-      )}
-
-      {/* Skills */}
-      {skills.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle title="Skills" />
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {skills.map((skill, index) => (
-              <span
-                key={index}
-                className="rounded-md bg-gray-100 px-3 py-1 text-sm"
-              >
-                {skill}
-              </span>
-            ))}
+        ) : (
+          <div className="flex h-[500px] items-center justify-center text-sm text-gray-500">
+            Generating preview...
           </div>
-        </section>
-      )}
-
-      {/* Projects */}
-      {projects.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle title="Projects" />
-
-          <div className="mt-4 space-y-4">
-            {projects.map((project, index) => (
-              <div key={index}>
-                <h3 className="font-semibold">
-                  {project.name}
-                </h3>
-
-                {project.technologies && (
-                  <p className="mt-1 text-sm font-medium text-gray-600">
-                    {project.technologies}
-                  </p>
-                )}
-
-                {project.description && (
-                  <p className="mt-1 text-sm leading-6 text-gray-700">
-                    {project.description}
-                  </p>
-                )}
-
-                <div className="mt-1 flex gap-3 text-sm text-blue-600">
-                  {project.url && <span>{project.url}</span>}
-                  {project.github && <span>{project.github}</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Certifications */}
-      {certifications.length > 0 && (
-        <section className="mt-6">
-          <SectionTitle title="Certifications" />
-
-          <div className="mt-4 space-y-3">
-            {certifications.map((certification, index) => (
-              <div
-                key={index}
-                className="flex justify-between gap-4"
-              >
-                <div>
-                  <h3 className="font-semibold">
-                    {certification.name}
-                  </h3>
-
-                  <p className="text-sm text-gray-600">
-                    {certification.organization}
-                  </p>
-                </div>
-
-                <p className="text-sm text-gray-500">
-                  {certification.date}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+        )}
+      </div>
     </div>
-  );
-}
-
-function SectionTitle({ title }: { title: string }) {
-  return (
-    <h2 className="border-b pb-2 text-sm font-bold uppercase tracking-wider">
-      {title}
-    </h2>
   );
 }
