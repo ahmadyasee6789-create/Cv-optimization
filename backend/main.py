@@ -7,6 +7,10 @@ from app.routers import download_resume
 from app.routers import resume_preview
 from app.routers import create_resume
 from app.routers import  cover_letter
+from app .routers import jobs
+from app.routers import auth
+from app.routers import applications
+from app.routers import recruiter_application
 app = FastAPI(title="CV Optimizer API")
 app.add_middleware(
     CORSMiddleware,
@@ -23,4 +27,9 @@ app.include_router(download_resume.router)
 app.include_router(resume_preview.router)
 app.include_router(create_resume.router)
 app.include_router(cover_letter.router)
+app.include_router(jobs.router)
+app.include_router(auth.router)
+app.include_router(applications.router)
+app.include_router(recruiter_application.router)
+
 

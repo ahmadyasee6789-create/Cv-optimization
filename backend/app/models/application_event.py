@@ -65,7 +65,7 @@ class ApplicationEvent(Base):
 
     # Optional extra information.
     # Example: AI score, rejection reason, interview ID, etc.
-    metadata: Mapped[dict | None] = mapped_column(
+    event_data: Mapped[dict | None] = mapped_column(
         JSON,
         nullable=True,
     )

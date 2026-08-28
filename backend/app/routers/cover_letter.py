@@ -18,6 +18,7 @@ def generate_cover_letter(
     length: Literal["short", "standard", "detailed"] = "standard",
     company_name: str | None = None,
     job_title: str | None = None,
+    job_description: str | None = None,
     additional_message: str | None = None,
     db: Session = Depends(get_db),
 ):
@@ -33,7 +34,13 @@ def generate_cover_letter(
             detail="Resume not found",
         )
 
-    if not resume.job_description:
+    final_job_description = (
+        job_description.strip()
+        if job_description
+        else resume.job_description
+    )
+
+    if not final_job_description:
         raise HTTPException(
             status_code=400,
             detail="Job description is required",
