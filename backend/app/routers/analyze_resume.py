@@ -8,6 +8,7 @@ from app.services.ollama_parser import ollama_parse
 from app.services.rule_checker import validate_resume
 from app.services.ollama_ats import analyze_resume_ats
 from app.auth.security import get_current_user
+from app.database.redis import redis_client
 from pydantic import BaseModel
 router=APIRouter(
     prefix="/resume",
@@ -32,16 +33,14 @@ def analyze_resume(resume_id:int,
     text=extract_text(resume.file_path)
 
 
-    #parsed_resume
-    parsed_data = parse_resume(text)
-    print("parseddata")
-    print(parsed_data)
+    # Keep the deterministic contact extraction while taking structured
+    # sections from the LLM. Regex values only fill fields the LLM omitted.
+    contact_data = parse_resume(text)
     llm_data = ollama_parse(text)
-    print("========== OLLAMA PARSED DATA ==========")
-    print(llm_data)
-    print("========================================")
-    parsed_data.update(llm_data)
-    print(parsed_data)
+    parsed_data = dict(llm_data)
+    for field in ("name", "email", "phone", "linkedin", "github"):
+        if not parsed_data.get(field):
+            parsed_data[field] = contact_data.get(field)
 
 
     validate_data= validate_resume(parsed_data)
@@ -51,7 +50,7 @@ def analyze_resume(resume_id:int,
         }
     job_description = request.job_description.strip()if request.job_description else None
     try:
-        analysis=analyze_resume_ats(parsed_data,request.job_description)
+        analysis=analyze_resume_ats(parsed_data, job_description)
     except Exception:
         analysis={
             "status": "failed",
@@ -65,6 +64,7 @@ def analyze_resume(resume_id:int,
 
         db.commit()
         db.refresh(resume)
+        redis_client.delete(f"resume:analysis:{resume.id}")
     except Exception as e:
          db.rollback()
          raise e

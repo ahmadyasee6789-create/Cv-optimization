@@ -61,7 +61,7 @@ def generate_cover_letter(
     try:
        cover_letter = generate_cover_letter_ai(
         resume_data=resume_data,
-        job_description=resume.job_description,
+        job_description=final_job_description,
         tone=tone,
         length=length,
         company_name=company_name,
