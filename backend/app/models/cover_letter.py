@@ -62,8 +62,3 @@ class CoverLetter(Base):
         "Resume",
         back_populates="cover_letters",
     )
-    cover_letters: Mapped[list["CoverLetter"]] = relationship(
-        "CoverLetter",
-        back_populates="resume",
-        cascade="all, delete-orphan",
-    )

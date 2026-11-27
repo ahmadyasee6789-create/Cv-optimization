@@ -1,23 +1,18 @@
 """Require every resume to have an owner.
 
 Revision ID: c8a7d1e4f920
-Revises: 0205b062fce1
+Revises: 6ec1c134f476
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = "c8a7d1e4f920"
-down_revision = "0205b062fce1"
+down_revision = "6ec1c134f476"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column("resumes", sa.Column("user_id", sa.Integer(), nullable=True))
-    op.create_index("ix_resumes_user_id", "resumes", ["user_id"])
-    op.create_foreign_key(
-        "fk_resumes_user_id_users", "resumes", "users", ["user_id"], ["id"]
-    )
     op.execute("""
         DO $$
         DECLARE orphan_count integer;
@@ -30,10 +25,8 @@ def upgrade() -> None:
             END IF;
         END $$;
     """)
-    op.alter_column("resumes", "user_id", nullable=False)
+    op.alter_column("resumes", "user_id", existing_type=sa.Integer(), nullable=False)
 
 
 def downgrade() -> None:
-    op.drop_constraint("fk_resumes_user_id_users", "resumes", type_="foreignkey")
-    op.drop_index("ix_resumes_user_id", table_name="resumes")
-    op.drop_column("resumes", "user_id")
+    op.alter_column("resumes", "user_id", existing_type=sa.Integer(), nullable=True)

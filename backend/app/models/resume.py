@@ -33,3 +33,6 @@ class Resume(Base):
         server_default=func.now()
     )
     user: Mapped["User"] = relationship("User", back_populates="resumes")
+    cover_letters: Mapped[list["CoverLetter"]] = relationship(
+        back_populates="resume", cascade="all, delete-orphan"
+    )
