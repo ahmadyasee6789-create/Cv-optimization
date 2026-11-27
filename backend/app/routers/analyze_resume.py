@@ -7,6 +7,7 @@ from app.services.resume_parser import parse_resume
 from app.services.ollama_parser import ollama_parse
 from app.services.rule_checker import validate_resume
 from app.services.ollama_ats import analyze_resume_ats
+from app.auth.security import get_current_user
 from pydantic import BaseModel
 router=APIRouter(
     prefix="/resume",
@@ -17,9 +18,11 @@ class AnalyzeRequest(BaseModel):
 @router.post("/{resume_id}/analyze")
 def analyze_resume(resume_id:int,
                    request:AnalyzeRequest,
-                   db:Session=Depends(get_db)):
+                   db:Session=Depends(get_db),
+                   current_user=Depends(get_current_user)):
     resume=db.query(Resume).filter(
         Resume.id==resume_id,
+        Resume.user_id == current_user.id,
 
     ).first()
     if not resume:
@@ -75,10 +78,12 @@ def analyze_resume(resume_id:int,
 @router.get("/{resume_id}/analysis")
 def get_analysis(
     resume_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
 ):
     resume = db.query(Resume).filter(
-        Resume.id == resume_id
+        Resume.id == resume_id,
+        Resume.user_id == current_user.id,
     ).first()
 
     if not resume:

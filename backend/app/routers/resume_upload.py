@@ -5,6 +5,8 @@ import uuid
 from os.path import basename,splitext
 from app.models.resume import Resume
 from app.database.dependencies import get_db
+from app.auth.security import get_current_user
+from app.models.users import User
 from app.services.text_extraction import extract_text
 
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -18,7 +20,8 @@ allowed_extensions={".pdf",".docx"}
 @router.post("/upload")
 async def upload_file(
         file:UploadFile=File(...),
-        db:Session=Depends(get_db)
+        db:Session=Depends(get_db),
+        current_user: User = Depends(get_current_user),
 ):
     filename=basename(file.filename)
     name,ext=splitext(filename)
@@ -38,6 +41,7 @@ async def upload_file(
         filename=safe_filename,
         original_name=filename,
         file_path=filepath,
+        user_id=current_user.id,
 
     )
     try:
@@ -54,7 +58,6 @@ async def upload_file(
         "message":"File uploaded successfully",
         "original_filename":file.filename,
         "saved_filename":safe_filename,
-        "file_path":filepath,
         "content_type":file.content_type
     }
 

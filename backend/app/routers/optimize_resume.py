@@ -5,6 +5,7 @@ from app.models.resume import Resume
 from app.database.dependencies import get_db
 from app.services.pdf_service import generate_pdf
 from app.services.ollama_ats import analyze_resume_ats
+from app.auth.security import get_current_user
 
 router=APIRouter(
     prefix="/resume",
@@ -15,9 +16,11 @@ def optimize_resume(resume_id:int,
 
                     db:Session=Depends(get_db),
                      template:str="ats",
+                    current_user=Depends(get_current_user),
                     ):
     resume=db.query(Resume).filter(
         Resume.id==resume_id,
+        Resume.user_id == current_user.id,
 
     ).first()
     if not resume:
@@ -55,10 +58,12 @@ def optimize_resume(resume_id:int,
 @router.get("/{resume_id}/optimize")
 def get_optimize_resume(
         resume_id:int,
-        db:Session=Depends(get_db)
+        db:Session=Depends(get_db),
+        current_user=Depends(get_current_user),
 ):
     resume=db.query(Resume).filter(
-        Resume.id==resume_id
+        Resume.id==resume_id,
+        Resume.user_id == current_user.id,
     ).first()
     if not resume:
         raise HTTPException(status_code=404,detail="Resume not found")

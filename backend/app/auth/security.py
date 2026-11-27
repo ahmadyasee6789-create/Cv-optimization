@@ -140,10 +140,7 @@ def get_current_user(
         .first()
     )
 
-    print("USER FOUND:", user)
-
     if user is None:
-        print("USER NOT FOUND")
         raise credentials_exception
 
     return user

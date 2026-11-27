@@ -4,6 +4,7 @@ from  typing import Literal
 from app.database.dependencies import get_db
 from app.models.resume import Resume
 from app.services.cover_letter_service import generate_cover_letter_ai
+from app.auth.security import get_current_user
 
 router = APIRouter(
     prefix="/resume",
@@ -21,10 +22,11 @@ def generate_cover_letter(
     job_description: str | None = None,
     additional_message: str | None = None,
     db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
 ):
     resume = (
         db.query(Resume)
-        .filter(Resume.id == resume_id)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
         .first()
     )
 
@@ -76,3 +78,4 @@ def generate_cover_letter(
         "resume_id": resume_id,
         "cover_letter": cover_letter,
     }
+
