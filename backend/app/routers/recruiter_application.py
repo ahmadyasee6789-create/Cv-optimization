@@ -80,7 +80,7 @@ def get_recruiter_applications(
 
         query = query.filter(
             or_(
-                User.name.ilike(search_term),
+                User.full_name.ilike(search_term),
                 User.email.ilike(search_term),
             )
         )

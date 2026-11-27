@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status,Form,File,UploadFile, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from app.auth.security import get_current_user
+from app.auth.security import get_current_user, get_optional_current_user
 from app.database.dependencies import get_db
 from app.models.jobs import Job
 from app.models.users import User
@@ -21,6 +21,8 @@ def create_job(
     user:User=Depends(get_current_user)
 
 ):
+    if user.account_type != "recruiter":
+        raise HTTPException(status_code=403, detail="Recruiter access required")
     job = Job(**data.model_dump(), recruiter_id=user.id)
     db.add(job)
     db.commit()
@@ -44,9 +46,10 @@ user:User=Depends(get_current_user)
 @router.get("/{job_id}", response_model=JobResponse)
 def get_job(job_id: int,
             db: Session = Depends(get_db),
-            current_user:User=Depends(get_current_user)):
-    job = db.query(Job).filter(Job.id == job_id,
-                               Job.recruiter_id==current_user.id).first()
+            current_user: User | None = Depends(get_optional_current_user)):
+    job = db.query(Job).filter(Job.id == job_id).first()
+    if job and job.status != "open" and (current_user is None or job.recruiter_id != current_user.id):
+        job = None
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
@@ -56,9 +59,10 @@ def get_job(job_id: int,
 def close_job(
     job_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 
 ):
-    job = db.query(Job).filter(Job.id == job_id).first()
+    job = db.query(Job).filter(Job.id == job_id, Job.recruiter_id == current_user.id).first()
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
@@ -96,7 +100,7 @@ def update_job(
 
     return job
 
-@router.delete("/jobs/{job_id}")
+@router.delete("/{job_id}")
 def delete_job(
     job_id: int,
     db: Session = Depends(get_db),
@@ -193,11 +197,6 @@ background_tasks: BackgroundTasks,
 
         resume_url = stored_path
         resume_filename = resume.filename
-    else:
-        # No new file — fall back to whatever's already on the candidate's profile
-        resume_url = getattr(current_user, "resume_url", None)
-        resume_filename = getattr(current_user, "resume_filename", None)
-
     if not resume_url:
         raise HTTPException(
             status_code=400,
