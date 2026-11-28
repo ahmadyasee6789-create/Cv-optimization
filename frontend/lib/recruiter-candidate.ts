@@ -1,11 +1,25 @@
-import { api } from "@/lib/api"; // <- use whatever recruiter-application.ts uses
-import { CandidateFiltersState, PaginatedCandidates } from "@/types/recruiter-candidate";
+import { apiUrl, httpJson } from "@/lib/http";
+import {
+  CandidateFiltersState,
+  CandidateDetails,
+  PaginatedCandidates,
+} from "@/types/recruiter-candidate";
 
 export function getRecruiterCandidates(
-  params: CandidateFiltersState & { page: number }
+  params: CandidateFiltersState
 ): Promise<PaginatedCandidates> {
-  const qs = new URLSearchParams({ page: String(params.page) });
-  if (params.search.trim()) qs.set("search", params.search.trim());
-  if (params.minScore) qs.set("min_score", params.minScore);
-  return api(`/recruiter/candidates?${qs.toString()}`);
+  const query = new URLSearchParams({
+    page: String(params.page),
+    page_size: "20",
+  });
+  if (params.search.trim()) query.set("search", params.search.trim());
+  if (params.minScore !== "") query.set("min_score", String(params.minScore));
+  if (params.jobId !== "") query.set("job_id", String(params.jobId));
+  return httpJson<PaginatedCandidates>(
+    apiUrl(`/recruiter/candidates?${query.toString()}`)
+  );
+}
+
+export function getRecruiterCandidate(candidateId: number): Promise<CandidateDetails> {
+  return httpJson<CandidateDetails>(apiUrl(`/recruiter/candidates/${candidateId}`));
 }

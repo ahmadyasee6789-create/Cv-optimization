@@ -8,6 +8,21 @@ export interface Candidate {
   last_applied_at: string;
 }
 
+export interface CandidateApplication {
+  id: number;
+  job_id: number;
+  job_title: string;
+  status: string;
+  ai_score: number | null;
+  ai_recommendation: string | null;
+  applied_at: string;
+}
+
+export interface CandidateDetails {
+  candidate: Pick<Candidate, "id" | "name" | "email">;
+  applications: CandidateApplication[];
+}
+
 export interface PaginatedCandidates {
   items: Candidate[];
   page: number;
@@ -18,5 +33,7 @@ export interface PaginatedCandidates {
 
 export interface CandidateFiltersState {
   search: string;
-  minScore: string;
+  minScore: number | "";
+  jobId: number | "";
+  page: number;
 }
