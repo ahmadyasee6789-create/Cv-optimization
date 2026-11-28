@@ -1,5 +1,5 @@
-import json
 from app.services.ollama_service import generate
+from app.schemas.llm import ResumeParseOutput
 def ollama_parse(text:str):
 
     prompt = f"""
@@ -29,9 +29,5 @@ Rules:
 {text}
 """
 
-    response=generate(prompt)
-    try:
-      data=json.loads(response)
-    except json.JSONDecodeError:
-        raise ValueError("Invalid JSON returned by Ollama")
-    return data
+    response = generate(prompt)
+    return ResumeParseOutput.model_validate_json(response).model_dump()

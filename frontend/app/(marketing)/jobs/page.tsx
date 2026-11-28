@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { getPublicJobs,applyToJob } from "@/lib/job";
+import { getMyApplications } from "@/lib/application";
 import { Job } from "@/types/job-posting";
 import { useAuth } from "@/contexts/AuthContext";
 import SignupModal from "@/app/(auth)/components/signupForm";
@@ -22,10 +23,12 @@ const filters = ["All", "Engineering", "Design", "Marketing", "Support"];
 function JobCard({
   job,
   applying,
+  applied,
   onApply,
 }: {
   job: Job;
   applying: boolean;
+  applied: boolean;
   onApply: (job: Job) => void;
 }) {
   
@@ -63,13 +66,17 @@ function JobCard({
       </a>
 
       <div className="flex shrink-0 items-center gap-3">
-        <button
-          onClick={() => onApply(job)}
-          disabled={applying}
-          className="rounded-xl bg-gradient-to-b from-[#03a9f4] to-[#0288d1] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {applying ? "Applying..." : "Apply"}
-        </button>
+       <button
+  onClick={() => onApply(job)}
+  disabled={applying || applied}
+  className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+    applied
+      ? "cursor-default bg-green-50 text-green-700"
+      : "bg-gradient-to-b from-[#03a9f4] to-[#0288d1] text-white hover:brightness-105"
+  }`}
+>
+  {applying ? "Applying..." : applied ? "✓ Applied" : "Apply"}
+</button>
         <a href={`/jobs/${job.id}`}>
           <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-500" />
         </a>
@@ -91,6 +98,7 @@ const [applicationError, setApplicationError] =
 
   const [authOpen, setAuthOpen] = useState(false);
   const [applyingJobId, setApplyingJobId] = useState<number | null>(null);
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<number>>(new Set());
   const [applyModalJob, setApplyModalJob] = useState<Job | null>(null);
 
   useEffect(() => {
@@ -112,6 +120,24 @@ const [applicationError, setApplicationError] =
       if (job) setApplyModalJob(job);
     }
   }, [token, jobs]);
+  useEffect(() => {
+  if (!token) {
+    setAppliedJobIds(new Set());
+    return;
+  }
+
+  getMyApplications(token)
+    .then((applications) => {
+      const ids = new Set<number>(
+        applications.map((application: any) => application.job_id)
+      );
+
+      setAppliedJobIds(ids);
+    })
+    .catch((error) => {
+      console.error("Failed to fetch applications:", error);
+    });
+}, [token]);
 
 const submitApplication = async (
   jobId: number,
@@ -126,11 +152,17 @@ const submitApplication = async (
   setApplyingJobId(jobId);
   setApplicationError(null);
 
-  try {
-    await applyToJob(token, jobId, data);
+ try {
+  await applyToJob(token, jobId, data);
 
-    setApplyModalJob(null);
-  } catch (error) {
+  setAppliedJobIds((prev) => {
+    const next = new Set(prev);
+    next.add(jobId);
+    return next;
+  });
+
+  setApplyModalJob(null);
+} catch (error) {
     console.error("Application failed:", error);
 
     setApplicationError(
@@ -270,6 +302,7 @@ const submitApplication = async (
                   key={job.id}
                   job={job}
                   applying={applyingJobId === job.id}
+                  applied={appliedJobIds.has(job.id)}
                   onApply={handleApplyClick}
                 />
               ))}

@@ -1,6 +1,5 @@
 from typing import Optional
 from datetime import datetime, timedelta, timezone
-import os
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -10,6 +9,12 @@ from pwdlib import PasswordHash
 
 from app.database.dependencies import get_db
 from app.models.users import User
+from app.core.config import (
+    JWT_SECRET_KEY,
+    JWT_ALGORITHM,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_DAYS,
+)
 
 
 # Password hashing
@@ -18,14 +23,12 @@ password_hash = PasswordHash.recommended()
 
 # OAuth
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+optional_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
 
 
 # JWT settings
-SECRET_KEY = os.environ["JWT_SECRET_KEY"]
-ALGORITHM = "HS256"
-
-ACCESS_TOKEN_EXPIRE_MINUTES = 1
-REFRESH_TOKEN_EXPIRE_DAYS = 7
+SECRET_KEY = JWT_SECRET_KEY
+ALGORITHM = JWT_ALGORITHM
 
 
 def hash_password(password: str) -> str:
@@ -140,13 +143,26 @@ def get_current_user(
         .first()
     )
 
-    print("USER FOUND:", user)
-
     if user is None:
-        print("USER NOT FOUND")
         raise credentials_exception
 
     return user
+
+
+def get_optional_current_user(
+    token: str | None = Depends(optional_oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "access":
+            return None
+        user_id = int(payload.get("sub"))
+    except (JWTError, TypeError, ValueError):
+        return None
+    return db.query(User).filter(User.id == user_id).first()
 def get_user_from_refresh_token(
     token: str,
     db: Session,
@@ -191,3 +207,17 @@ def get_user_from_refresh_token(
         raise credentials_exception
 
     return user
+# =========================================================
+# RECRUITER AUTHORIZATION
+# =========================================================
+
+def require_recruiter(
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.account_type != "recruiter":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Recruiter access required",
+        )
+
+    return current_user

@@ -10,6 +10,7 @@ from app.models.application_event import ApplicationEvent
 
 from app.services.ollama_service import generate
 from app.services.text_extraction import extract_text
+from app.schemas.llm import ScreeningOutput
 
 
 logger = logging.getLogger(__name__)
@@ -392,7 +393,7 @@ def parse_screening_response(
 
     try:
 
-        result = json.loads(cleaned)
+        result = ScreeningOutput.model_validate_json(cleaned).model_dump()
 
     except json.JSONDecodeError as exc:
 

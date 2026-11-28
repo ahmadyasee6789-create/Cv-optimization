@@ -1,4 +1,5 @@
 from app.services.ollama_service import generate
+from app.schemas.llm import OptimizedResumeOutput
 import json
 def optimize_resume_ai(parsed_data:dict,analysis:dict):
     prompt=f"""
@@ -88,7 +89,7 @@ Analysis:
     if response.endswith("```"):
         response = response.removesuffix("```").strip()
     try:
-        result = json.loads(response)
+        result = OptimizedResumeOutput.model_validate_json(response).model_dump()
 
         # Ensure the expected structure exists
         if not isinstance(result.get("personal"), dict):

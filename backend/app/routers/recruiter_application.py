@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload,selectinload
 from sqlalchemy import or_, func
 
 from app.database.dependencies import get_db
@@ -63,6 +63,7 @@ def get_recruiter_applications(
         .options(
             joinedload(Application.job),
             joinedload(Application.candidate),
+
         )
         .filter(
             Application.job.has(
@@ -178,8 +179,8 @@ def get_recruiter_application(
         .options(
             joinedload(Application.job),
             joinedload(Application.candidate),
-            joinedload(Application.interviews),
-            joinedload(Application.events),
+            selectinload(Application.interviews),
+            selectinload(Application.events),
         )
         .filter(
             Application.id == application_id,

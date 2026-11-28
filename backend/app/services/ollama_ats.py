@@ -1,5 +1,6 @@
 import json
 from app.services.ollama_service import generate
+from app.schemas.llm import ATSOutput
 
 
 def analyze_resume_ats(
@@ -17,10 +18,10 @@ Perform a general ATS evaluation only.
 """
 
     prompt = f"""
-You are an expert ATS (Applicant Tracking System) resume reviewer and professional career coach.
-
-Your task is to evaluate the resume exactly like a real ATS would.
-
+You are a resume quality and job relevance evaluator.
+Assess the provided resume using the specified rubric.
+Base your evaluation only on the supplied information.
+Do not invent experience, skills, or qualifications.
 =========================
 RESUME
 =========================
@@ -155,6 +156,6 @@ Return ONLY the JSON.
     response = generate(prompt)
 
     try:
-        return json.loads(response)
+        return ATSOutput.model_validate_json(response).model_dump()
     except json.JSONDecodeError:
         raise RuntimeError("Ollama returned invalid JSON.")

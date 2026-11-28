@@ -22,4 +22,5 @@ __pycache__/
 .idea/
 
 backend/upload/
+backend/uploads/
 backend/app/generated_resumes/
