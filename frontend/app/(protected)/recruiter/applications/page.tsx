@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   getRecruiterApplications,
   getRecruiterApplication,
@@ -26,8 +27,19 @@ const DEFAULT_FILTERS: ApplicationFiltersState = {
 };
 
 export default function RecruiterApplicationsPage() {
-  const [filters, setFilters] = useState<ApplicationFiltersState>(DEFAULT_FILTERS);
-  const [page, setPage] = useState(1);
+  const searchParams = useSearchParams();
+  const jobIdParam = searchParams.get("jobId");
+  const initialJobId: ApplicationFiltersState["jobId"] =
+    jobIdParam && /^\d+$/.test(jobIdParam) ? Number(jobIdParam) : "";
+  const [viewState, setViewState] = useState({
+    filters: { ...DEFAULT_FILTERS, jobId: initialJobId },
+    page: 1,
+  });
+  const { filters, page } = viewState;
+  const setFilters = (nextFilters: ApplicationFiltersState) =>
+    setViewState({ filters: nextFilters, page: 1 });
+  const setPage = (nextPage: number) =>
+    setViewState((current) => ({ ...current, page: nextPage }));
   const [data, setData] = useState<PaginatedApplications | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,17 +49,6 @@ export default function RecruiterApplicationsPage() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   // reset to page 1 whenever filters change
-  useEffect(() => {
-    const jobId = new URLSearchParams(window.location.search).get("jobId");
-    if (jobId && /^\d+$/.test(jobId)) {
-      setFilters((current) => ({ ...current, jobId: Number(jobId) }));
-    }
-  }, []);
-
-  useEffect(() => {
-    setPage(1);
-  }, [filters]);
-
   useEffect(() => {
     let cancelled = false;
 
