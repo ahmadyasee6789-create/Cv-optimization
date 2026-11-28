@@ -38,6 +38,13 @@ export default function RecruiterApplicationsPage() {
 
   // reset to page 1 whenever filters change
   useEffect(() => {
+    const jobId = new URLSearchParams(window.location.search).get("jobId");
+    if (jobId && /^\d+$/.test(jobId)) {
+      setFilters((current) => ({ ...current, jobId: Number(jobId) }));
+    }
+  }, []);
+
+  useEffect(() => {
     setPage(1);
   }, [filters]);
 
