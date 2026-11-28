@@ -1,5 +1,6 @@
 import { Eye } from "lucide-react";
 import { Application, ApplicationStatus } from "@/types/application";
+import ScoreBadge from "@/components/ScoreBadge";
 import StatusUpdateMenu from "./Statusupdatemenu";
 
 interface ApplicationsTableProps {
@@ -77,21 +78,7 @@ export default function ApplicationsTable({
                 </td>
 
                 <td className="px-6 py-3 text-left text-sm font-medium">
-                  {application.ai_score !== null ? (
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-                        application.ai_score >= 75
-                          ? "bg-green-100 text-green-700"
-                          : application.ai_score >= 50
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {application.ai_score}
-                    </span>
-                  ) : (
-                    <span className="text-slate-400">—</span>
-                  )}
+                  <ScoreBadge score={application.ai_score} />
                 </td>
 
                 <td className="px-6 py-3 text-left text-sm font-medium">
