@@ -74,7 +74,6 @@ export default function RecruiterCandidateDetailPage() {
       }
     }
     if (Number.isInteger(candidateId) && candidateId > 0) void loadNotes();
-    else setNotesLoading(false);
     return () => {
       cancelled = true;
     };
