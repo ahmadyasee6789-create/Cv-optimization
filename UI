@@ -1,8 +1,0 @@
-[33m2e68690[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfix/frontend-http-layer[m[33m)[m fix(frontend): migrate API callers to shared client
-[33m3d86bf4[m refactor(frontend): unify application types
-[33m19b43f5[m feat(frontend): centralize HTTP and token refresh
-[33mefcad12[m[33m ([m[1;35mrefs/stash[m[33m)[m On fix/frontend-http-layer: pre-existing work preserved during frontend branch cleanup
-[33mebd1772[m index on fix/frontend-http-layer: e98ada9 fix(frontend): type shared auth responses
-[33m603e879[m untracked files on fix/frontend-http-layer: e98ada9 fix(frontend): type shared auth responses
-[33me98ada9[m fix(frontend): type shared auth responses
-[33mc4d13ef[m refactor(frontend): unify application types

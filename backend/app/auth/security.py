@@ -207,9 +207,7 @@ def get_user_from_refresh_token(
         raise credentials_exception
 
     return user
-# =========================================================
-# RECRUITER AUTHORIZATION
-# =========================================================
+
 
 def require_recruiter(
     current_user: User = Depends(get_current_user),
@@ -219,5 +217,4 @@ def require_recruiter(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Recruiter access required",
         )
-
     return current_user

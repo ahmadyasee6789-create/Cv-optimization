@@ -4,6 +4,7 @@ from app.services.pdf_service import render_resume
 from app.database.dependencies import get_db
 from app.models import Resume
 from fastapi.responses import HTMLResponse
+from app.auth.security import get_current_user
 router=APIRouter(
     prefix="/resume",
     tags=["Resume"]
@@ -23,10 +24,12 @@ def get_resume_content(resume):
 def preview_resume(
         resume_id:int,
         template:str="ats",
-        db:Session=Depends(get_db)
+        db:Session=Depends(get_db),
+        current_user=Depends(get_current_user),
 ):
     resume=db.query(Resume).filter(
-        Resume.id==resume_id
+        Resume.id==resume_id,
+        Resume.user_id == current_user.id,
     ).first()
     if not resume:
         raise HTTPException(status_code=404,detail="resume not found")
@@ -38,7 +41,7 @@ def preview_resume(
     )
     return HTMLResponse(content=html)
 @router.post("/preview")
-def preview_resume_from_data(data: dict):
+def preview_resume_from_data(data: dict, current_user=Depends(get_current_user)):
     template = data.get("template", "ats")
     profile = data.get("profile")
 

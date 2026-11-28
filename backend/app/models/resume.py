@@ -1,11 +1,12 @@
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import  Mapped, mapped_column
-from sqlalchemy import String,DateTime,func,Text
+from sqlalchemy.orm import  Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, String,DateTime,func,Text
 from app.database.database import Base
 from datetime import datetime
 class Resume(Base):
     __tablename__="resumes"
     source:Mapped[str]=mapped_column(String,nullable=False,server_default="upload")
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     id:Mapped[int]=mapped_column(primary_key=True)
     filename:Mapped[str]=mapped_column(String,nullable=True)
     original_name:Mapped[str]=mapped_column(String,nullable=True)
@@ -30,4 +31,8 @@ class Resume(Base):
     uploaded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now()
+    )
+    user: Mapped["User"] = relationship("User", back_populates="resumes")
+    cover_letters: Mapped[list["CoverLetter"]] = relationship(
+        back_populates="resume", cascade="all, delete-orphan"
     )

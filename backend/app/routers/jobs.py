@@ -134,4 +134,3 @@ def update_job_status(
     db.commit()
     db.refresh(job)
     return job
-

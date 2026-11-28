@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload,selectinload
 from sqlalchemy import or_, func
 
 from app.database.dependencies import get_db
-from app.auth.security import get_current_user
+from app.auth.security import require_recruiter
 
 from app.models.users import User
 from app.models.applications import Application
@@ -16,20 +16,27 @@ router = APIRouter(
 )
 
 
-# =========================================================
-# RECRUITER AUTHORIZATION
-# =========================================================
-
-def require_recruiter(
-    current_user: User = Depends(get_current_user),
-):
-    if current_user.account_type != "recruiter":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Recruiter access required",
-        )
-
-    return current_user
+def _application_response(application: Application) -> dict:
+    """Serialize recruiter-visible application data without private user fields."""
+    result = {column.name: getattr(application, column.name) for column in Application.__table__.columns}
+    result["candidate"] = {
+        "id": application.candidate.id,
+        "full_name": application.candidate.full_name,
+        "email": application.candidate.email,
+    }
+    result["job"] = {
+        column.name: getattr(application.job, column.name)
+        for column in application.job.__table__.columns
+    }
+    result["events"] = [
+        {column.name: getattr(event, column.name) for column in ApplicationEvent.__table__.columns}
+        for event in application.events
+    ]
+    result["interviews"] = [
+        {column.name: getattr(interview, column.name) for column in interview.__table__.columns}
+        for interview in application.interviews
+    ]
+    return result
 
 
 # =========================================================
@@ -81,7 +88,7 @@ def get_recruiter_applications(
 
         query = query.filter(
             or_(
-                User.name.ilike(search_term),
+                User.full_name.ilike(search_term),
                 User.email.ilike(search_term),
             )
         )
@@ -151,7 +158,7 @@ def get_recruiter_applications(
     # -----------------------------------------------------
 
     return {
-        "items": applications,
+        "items": [_application_response(application) for application in applications],
         "page": page,
         "page_size": page_size,
         "total": total,
@@ -197,7 +204,7 @@ def get_recruiter_application(
             detail="Application not found",
         )
 
-    return application
+    return _application_response(application)
 
 
 # =========================================================
@@ -257,7 +264,7 @@ def update_application_status(
     old_status = application.status
 
     if old_status == new_status:
-        return application
+        return _application_response(application)
 
     application.status = new_status
 
@@ -273,4 +280,4 @@ def update_application_status(
     db.commit()
     db.refresh(application)
 
-    return application
+    return _application_response(application)

@@ -5,6 +5,7 @@ import os
 
 from app.database.dependencies import get_db
 from app.models.resume import Resume
+from app.auth.security import get_current_user
 
 router = APIRouter(
     prefix="/resume",
@@ -14,10 +15,12 @@ router = APIRouter(
 @router.get("/{resume_id}/download")
 def download_resume(
     resume_id: int,
-    db: Session = Depends(get_db) 
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
 ):
     resume = db.query(Resume).filter(
-        Resume.id == resume_id
+        Resume.id == resume_id,
+        Resume.user_id == current_user.id,
     ).first()
 
     if not resume:
