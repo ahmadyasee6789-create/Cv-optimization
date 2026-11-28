@@ -2,6 +2,7 @@ import { apiUrl, httpJson } from "@/lib/http";
 import {
   CandidateFiltersState,
   CandidateDetails,
+  CandidateNote,
   PaginatedCandidates,
 } from "@/types/recruiter-candidate";
 
@@ -22,4 +23,21 @@ export function getRecruiterCandidates(
 
 export function getRecruiterCandidate(candidateId: number): Promise<CandidateDetails> {
   return httpJson<CandidateDetails>(apiUrl(`/recruiter/candidates/${candidateId}`));
+}
+
+export function getRecruiterCandidateNotes(candidateId: number): Promise<CandidateNote[]> {
+  return httpJson<CandidateNote[]>(apiUrl(`/recruiter/candidates/${candidateId}/notes`));
+}
+
+export function createRecruiterCandidateNote(candidateId: number, note: string): Promise<CandidateNote> {
+  return httpJson<CandidateNote>(apiUrl(`/recruiter/candidates/${candidateId}/notes`), {
+    method: "POST",
+    body: { note },
+  });
+}
+
+export function deleteRecruiterCandidateNote(candidateId: number, noteId: number): Promise<void> {
+  return httpJson<void>(apiUrl(`/recruiter/candidates/${candidateId}/notes/${noteId}`), {
+    method: "DELETE",
+  });
 }

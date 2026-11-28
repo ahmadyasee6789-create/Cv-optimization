@@ -23,6 +23,14 @@ export interface CandidateDetails {
   applications: CandidateApplication[];
 }
 
+export interface CandidateNote {
+  id: number;
+  candidate_id: number;
+  note: string;
+  tags: string[] | null;
+  created_at: string;
+}
+
 export interface PaginatedCandidates {
   items: Candidate[];
   page: number;

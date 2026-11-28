@@ -1,5 +1,6 @@
 # app/routers/recruiter_candidates.py
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import or_, func
 from sqlalchemy.orm import Session, joinedload
 
@@ -8,8 +9,50 @@ from app.auth.security import require_recruiter
 from app.models.users import User
 from app.models.jobs import Job
 from app.models.applications import Application
+from app.models.candidate_note import CandidateNote
 
 router = APIRouter(prefix="/recruiter/candidates", tags=["Recruiter Candidates"])
+
+
+class CandidateNoteCreate(BaseModel):
+    note: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("note")
+    @classmethod
+    def strip_and_validate_note(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Note must contain non-whitespace characters")
+        if len(value) > 2000:
+            raise ValueError("Note must be at most 2000 characters")
+        return value
+
+
+def _candidate_has_recruiter_application(
+    candidate_id: int,
+    recruiter_id: int,
+    db: Session,
+) -> bool:
+    return (
+        db.query(Application.id)
+        .join(Job, Job.id == Application.job_id)
+        .filter(
+            Application.candidate_id == candidate_id,
+            Job.recruiter_id == recruiter_id,
+        )
+        .first()
+        is not None
+    )
+
+
+def _note_response(note: CandidateNote) -> dict:
+    return {
+        "id": note.id,
+        "candidate_id": note.candidate_id,
+        "note": note.note,
+        "tags": note.tags,
+        "created_at": note.created_at,
+    }
 
 
 @router.get("")
@@ -120,3 +163,72 @@ def get_candidate(
             for a in applications
         ],
     }
+
+
+@router.get("/{candidate_id}/notes")
+def list_candidate_notes(
+    candidate_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    if not _candidate_has_recruiter_application(candidate_id, current_user.id, db):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Candidate not found")
+
+    notes = (
+        db.query(CandidateNote)
+        .filter(
+            CandidateNote.recruiter_id == current_user.id,
+            CandidateNote.candidate_id == candidate_id,
+        )
+        .order_by(CandidateNote.created_at.desc())
+        .all()
+    )
+    return [_note_response(note) for note in notes]
+
+
+@router.post("/{candidate_id}/notes", status_code=status.HTTP_201_CREATED)
+def create_candidate_note(
+    candidate_id: int,
+    payload: CandidateNoteCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    if not _candidate_has_recruiter_application(candidate_id, current_user.id, db):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Candidate not found")
+
+    note = CandidateNote(
+        recruiter_id=current_user.id,
+        candidate_id=candidate_id,
+        note=payload.note,
+    )
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+    return _note_response(note)
+
+
+@router.delete("/{candidate_id}/notes/{note_id}", status_code=status.HTTP_200_OK)
+def delete_candidate_note(
+    candidate_id: int,
+    note_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    if not _candidate_has_recruiter_application(candidate_id, current_user.id, db):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Candidate not found")
+
+    note = (
+        db.query(CandidateNote)
+        .filter(
+            CandidateNote.id == note_id,
+            CandidateNote.candidate_id == candidate_id,
+            CandidateNote.recruiter_id == current_user.id,
+        )
+        .first()
+    )
+    if note is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Note not found")
+
+    db.delete(note)
+    db.commit()
+    return {"detail": "Note deleted"}
