@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
 
 type ResumeTemplateProps = {
   cvData: any;
   template: string;
 };
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const A4_WIDTH = 794;
 const A4_HEIGHT = 1123;
@@ -30,22 +29,13 @@ export default function ResumeTemplate({
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/resume/preview`, {
+        const data = await api<{ html: string }>("/resume/preview", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+          body: {
             template,
             profile: cvData,
-          }),
+          },
         });
-
-        if (!response.ok) {
-          throw new Error("Failed to generate preview");
-        }
-
-        const data = await response.json();
         setPreviewHtml(data.html);
       } catch (error) {
         console.error("Preview error:", error);

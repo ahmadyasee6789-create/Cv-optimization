@@ -13,8 +13,9 @@ type AccountType = "candidate" | "recruiter";
 interface User {
   id: number;
   name: string;
+  full_name?: string;
   email: string;
-  account_type: AccountType;
+  account_type?: AccountType;
 }
 
 interface AuthContextValue {

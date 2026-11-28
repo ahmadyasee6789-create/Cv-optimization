@@ -2,6 +2,7 @@ import {
   CoverLetterRequest,
   CoverLetterResponse,
 } from "@/types/cover-letter";
+import { apiUrl, httpJson } from "@/lib/http";
 
 export async function generateCoverLetter(
   resumeId: number,
@@ -25,24 +26,16 @@ export async function generateCoverLetter(
     params.append("job_title", data.job_title);
   }
 
+  if (data.job_description) {
+    params.append("job_description", data.job_description);
+  }
+
   if (data.additional_message) {
     params.append("additional_message", data.additional_message);
   }
 
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/resume/${resumeId}/cover-letter?${params.toString()}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
+  return httpJson<CoverLetterResponse>(
+    apiUrl(`/resume/${resumeId}/cover-letter?${params.toString()}`),
+    { method: "POST" }
   );
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || "Failed to generate cover letter");
-  }
-
-  return response.json();
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { apiUrl, httpBlob } from "@/lib/http";
 import ResumeTemplate from "@/components/create-resume/ResumeTemplate";
 
 import type { ResumeResponse } from "@/types/resume";
@@ -18,7 +19,7 @@ export default function ResumePage() {
 
     const loadResume = async () => {
       try {
-        const result = await api(`/resume/${resumeId}`, {
+        const result = await api<ResumeResponse>(`/resume/${resumeId}`, {
           method: "GET",
         });
 
@@ -33,15 +34,7 @@ export default function ResumePage() {
   }, [resumeId]);
   const handleDownload = async () => {
  try {
-   const response = await fetch(
-     `${process.env.NEXT_PUBLIC_API_URL}/resume/${resumeId}/download`
-   );
-
-   if (!response.ok) {
-     throw new Error("Download failed");
-   }
-
-   const blob = await response.blob();
+   const blob = await httpBlob(apiUrl(`/resume/${resumeId}/download`));
 
    const url = window.URL.createObjectURL(blob);
 
