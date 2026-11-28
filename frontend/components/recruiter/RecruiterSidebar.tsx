@@ -93,7 +93,9 @@ export default function RecruiterSidebar() {
       {/* Navigation */}
       <nav className="flex flex-col items-center gap-2">
         {NAV_SECTIONS.flatMap((section) => section.items).map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || (
+            item.href === "/recruiter/candidates" && pathname.startsWith(`${item.href}/`)
+          );
           const Icon = item.icon;
 
           return (
@@ -181,7 +183,9 @@ export default function RecruiterSidebar() {
 
               <div className="space-y-1">
                 {section.items.map((item) => {
-                  const isActive = pathname === item.href;
+                  const isActive = pathname === item.href || (
+                    item.href === "/recruiter/candidates" && pathname.startsWith(`${item.href}/`)
+                  );
                   const Icon = item.icon;
 
                   return (
