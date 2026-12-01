@@ -13,6 +13,7 @@ from app.routers import applications
 from app.routers import recruiter_application
 from app.routers import job_applications
 from app.routers import recruiter_candidates
+from app.routers import recruiter_dashboard
 app = FastAPI(title="CV Optimizer API")
 app.add_middleware(
     CORSMiddleware,
@@ -35,4 +36,4 @@ app.include_router(applications.router)
 app.include_router(recruiter_application.router)
 app.include_router(job_applications.router)
 app.include_router(recruiter_candidates.router)
-
+app.include_router(recruiter_dashboard.router)

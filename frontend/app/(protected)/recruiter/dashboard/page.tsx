@@ -6,122 +6,73 @@ import { Briefcase, FileText, Star, CalendarCheck } from "lucide-react";
 
 import StatCard from "@/components/recruiter/StatCard";
 import RecentJobRow from "@/components/recruiter/RecentJobRow";
-
 import Banner from "@/components/recruiter/banner";
-import { getMyJobs } from "@/lib/job";
-import { Job } from "@/types/job-posting";
-import { useAuth } from "@/contexts/AuthContext";
 import AnalyticsChart from "@/components/recruiter/AnalyticsChart";
 import StatusDonutChart from "@/components/recruiter/StatusDonutChart";
+import { getDashboardSummary } from "@/lib/recruiter-dashboard";
+import { DashboardSummary } from "@/types/recruiter-dashboard";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function RecruiterDashboard() {
   const router = useRouter();
-
   const { user, token, accountType, isLoading } = useAuth();
 
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Wait until AuthContext finishes checking localStorage
     if (isLoading) return;
 
-    // Not logged in
-    if (!user || !token) {
+    if (!user || !token || accountType !== "recruiter") {
       router.replace("/");
       return;
     }
 
-    // Logged in but not a recruiter
-    if (accountType !== "recruiter") {
-      router.replace("/");
-      return;
-    }
+    let cancelled = false;
 
-    // Recruiter is authenticated
-    getMyJobs(token)
-      .then(setJobs)
-      .catch((error) => {
-        console.error("Failed to load jobs:", error);
+    getDashboardSummary()
+      .then((data) => {
+        if (!cancelled) setSummary(data);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load dashboard");
+        }
       })
       .finally(() => {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [isLoading, user, token, accountType, router]);
 
-  // Don't render protected content while checking auth
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
+  if (isLoading) return <div>Loading...</div>;
+  if (!user || !token || accountType !== "recruiter") return null;
 
-  // Prevent protected content from flashing before redirect
-  if (!user || !token || accountType !== "recruiter") {
-    return null;
-  }
-
-  const totalJobs = jobs.length;
-
-  const totalApplications = jobs.reduce(
-    (sum, j) => sum + (j.applicant_count ?? 0),
-    0
-  );
-
-  const totalShortlisted = jobs.reduce(
-    (sum, j) => sum + (j.shortlisted_count ?? 0),
-    0
-  );
-
-  const totalInterviews = jobs.reduce(
-    (sum, j) => sum + (j.interview_count ?? 0),
-    0
-  );
-
-  const openCount = jobs.filter((j) => j.status === "open").length;
-  const closedCount = jobs.filter((j) => j.status === "closed").length;
+  const byStatus = summary?.applications_by_status ?? {};
+  const shortlisted = byStatus["shortlisted"] ?? 0;
+  const interviews =
+    (byStatus["interview_scheduled"] ?? 0) + (byStatus["interview_completed"] ?? 0);
 
   return (
     <div>
-      
-
       <div className="mx-auto max-w-6xl">
         <Banner user={user} />
 
+        {error && (
+          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
         <div className="mt-8 mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            icon={Briefcase}
-            value={totalJobs}
-            title="Jobs"
-            change="+12%"
-            trend="up"
-            color="indigo"
-          />
-
-          <StatCard
-            icon={FileText}
-            value={totalApplications}
-            title="Applications"
-            change="+12%"
-            trend="up"
-            color="violet"
-          />
-
-          <StatCard
-            icon={Star}
-            value={totalShortlisted}
-            title="Shortlisted"
-            change="+12%"
-            trend="up"
-            color="teal"
-          />
-
-          <StatCard
-            icon={CalendarCheck}
-            value={totalInterviews}
-            title="Interviews"
-            change="+12%"
-            trend="up"
-            color="amber"
-          />
+          <StatCard icon={Briefcase} value={summary?.total_jobs ?? 0} title="Jobs" color="indigo" />
+          <StatCard icon={FileText} value={summary?.total_applications ?? 0} title="Applications" color="violet" />
+          <StatCard icon={Star} value={shortlisted} title="Shortlisted" color="teal" />
+          <StatCard icon={CalendarCheck} value={interviews} title="Interviews" color="amber" />
         </div>
 
         <div className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -129,8 +80,8 @@ export default function RecruiterDashboard() {
             title="Job Status"
             subtitle="Open vs closed postings"
             data={[
-              { name: "Open", value: openCount },
-              { name: "Closed", value: closedCount },
+              { name: "Open", value: summary?.open_jobs ?? 0 },
+              { name: "Closed", value: summary?.closed_jobs ?? 0 },
             ]}
             colors={["#14B8A6", "#94A3B8"]}
           />
@@ -143,19 +94,19 @@ export default function RecruiterDashboard() {
 
         {loading && <p className="text-sm text-gray-400">Loading...</p>}
 
-        {!loading && jobs.length === 0 && (
+        {!loading && summary?.recent_jobs.length === 0 && (
           <p className="text-sm text-gray-400">
             No job postings yet. Create your first one to see activity here.
           </p>
         )}
 
         <div className="space-y-2">
-          {jobs.slice(0, 5).map((job) => (
+          {summary?.recent_jobs.map((job) => (
             <RecentJobRow
               key={job.id}
               id={job.id}
               title={job.title}
-              applicantCount={job.applicant_count ?? 0}
+              applicantCount={job.applicant_count}
             />
           ))}
         </div>
